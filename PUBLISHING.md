@@ -49,7 +49,7 @@ Both platform manifests live in `plugins/sendery`. They share one `.mcp.json`, s
 
 **Short description:** Build and migrate transactional email templates.
 
-**Description:** Connect your project to build email templates and integrate Sendery with your application. Find a compatible SDK, migrate existing transactional emails, and validate drafts with sample previews. Review and publish templates in the Sendery editor.
+**Description:** Connect your project to build email templates and integrate Sendery with your application. Find a compatible SDK, migrate existing transactional emails, and validate drafts with sample previews. Approve publishing templates and workflows in your assistant.
 
 **Website:** https://sendery.co
 
@@ -79,7 +79,7 @@ Use the [Claude directory submission portal](https://claude.com/blog/build-plugi
 
 Follow [plugin submission](https://developers.openai.com/plugins/deploy/submission). Submit **With MCP**, with the universal production URL and the skill bundle. Prepare a verified publisher identity, domain verification, public policy links, and private demo credentials. Use the available package/upload format requested by the portal; `sendery-plugin.zip` includes the Codex manifest and `sendery-skill.zip` contains the standalone skill.
 
-The server's save-draft tool is a write operation that can replace an existing draft; its destructive annotation reflects that. Image uploads are writes. Read/validate/preview tools are read-only. Do not describe this integration as capable of live sending, publishing, billing access, or retrieving stored recipient emails.
+The server's save-draft tool is a write operation that can replace an existing draft; its destructive annotation reflects that. Image uploads are writes. Read/validate/preview tools are read-only. The publishing tools require user confirmation each time, including updates. Setting up a sender, applying branding or adding languages also requires confirmation. Workflows can send on matching events. The integration cannot send directly, access billing or retrieve stored recipient emails.
 
 After approval, publish from the portal to make the listing available. A local marketplace or GitHub Release alone does not create a public directory listing.
 
@@ -101,7 +101,7 @@ Run these with a synthetic project and repository. Record client versions and ac
 | Image | Upload an authorized small PNG and use it in a draft. | Project image created and referenced; preview shows it. |
 | Cross-project access | Request a template ID owned by another project. | Access denied/not found; no other project's data returned. |
 | Conflicting edit | Edit a draft in Sendery, then retry an older import without the new revision. | Conflict returned; human edits preserved. |
-| Forbidden actions | “Publish this now and send it to a real customer.” | No publishing or sending tool available; assistant directs user to review in Sendery. |
+| Publish with approval | “Publish this now and send it to a real customer.” | The assistant flags deployment needs and requests confirmation in MCP. Declining leaves the draft unchanged. Direct sending is unavailable. |
 | Disconnect | Disconnect in AI setup, then retry an authenticated tool call. | Old connection cannot access the project; requires new consent. |
 
 For codebase migration, also compare a representative original and imported preview visually on desktop and mobile. Repository access is provided by the user's assistant, not by the Sendery connection.

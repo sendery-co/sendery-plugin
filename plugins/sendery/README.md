@@ -65,19 +65,21 @@ You can start with one email or migrate them all. See [Migrate transactional ema
 
 Open **Workflows → App connection → Set up with MCP** in Sendery. Connect your assistant to the project, then use the event setup prompt to inspect your app and choose which events to connect.
 
-The assistant can register app events, validate sample payloads, and prepare workflows with their email drafts, timing, and conditions. It returns editor links for review and publication in Sendery. Configure the project API key in your app’s server environment and test the connection in Sandbox. Existing assistant connections need to reconnect to approve app event and workflow draft access.
+The assistant can register app events, validate sample payloads, and prepare workflows with their email drafts, timing, and conditions. It returns editor links for review. Configure the project API key in your app’s server environment and test the connection in Sandbox. Existing assistant connections need to reconnect to approve app event and workflow draft access.
 
 ## Preview, publish, and send
 
-Your assistant prepares editable drafts with sample data. Open **AI Setup** in your Sendery project to review them, or ask for changes to the copy and design.
+Your assistant prepares editable drafts with sample data. Open **Developers → AI assistants** in your project to review them, or ask for changes to the copy and design.
 
-Publish the templates when you’re ready. Create a [project API key](https://sendery.co/en/docs/authentication), add it to your app’s environment settings, and follow [Send your first email](https://sendery.co/en/docs/quickstart) to test the integration.
+Your assistant can edit and publish new or existing templates and workflows. Review the confirmation in chat each time and deploy any required app changes before approving. A new workflow can publish the unpublished templates listed in the prompt. For an existing workflow, publish any new templates first. If your assistant doesn’t support confirmation forms, publish in Sendery.
+
+Create a [project API key](https://sendery.co/en/docs/authentication), add it to your app’s environment settings, and follow [Send your first email](https://sendery.co/en/docs/quickstart) to test the integration.
 
 Your team can then update the templates in Sendery without editing application code.
 
 ## Your control
 
-The Sendery connection can edit email and workflow drafts, generate email previews, register app event definitions, and validate sample events. It cannot publish templates or workflows, send emails, or access billing or saved email content. Disconnect it from **AI Setup → Connected assistants** at any time.
+The Sendery connection can edit email and workflow drafts, generate email previews, register app event definitions, and validate sample events. It cannot send emails directly or access billing or saved email content. A published workflow can send emails when matching events arrive. Disconnect your assistant from **Developers → AI assistants** at any time.
 
 [Documentation](https://sendery.co/en/docs) · [Support](https://sendery.co/en/contact) · [Privacy](https://sendery.co/en/privacy) · [Terms](https://sendery.co/en/terms)
 
