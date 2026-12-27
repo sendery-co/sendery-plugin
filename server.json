@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.sendery-co/sendery",
   "title": "Sendery",
-  "description": "Create and preview email templates, register app events, and draft email workflows.",
-  "version": "1.0.0",
+  "description": "Connect app events, edit templates and workflows, and publish with your approval.",
+  "version": "1.0.1",
   "websiteUrl": "https://sendery.co/en/docs/mcp-clients",
   "remotes": [
     {
