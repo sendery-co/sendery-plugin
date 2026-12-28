@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.12
+
+- Include OAuth registration, authorization, token, resource, and scope settings for OpenAI plugin uploads.
+- Add the support URL and onboarding skill, and shorten the listing subtitle to the directory limit.
+- Validate submission metadata before building the downloadable bundles.
+
 ## 0.1.11
 
 - See the GitHub release notes for this version.

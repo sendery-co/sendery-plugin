@@ -70,6 +70,57 @@ class PluginPackageTest(unittest.TestCase):
                 bundle.extractall(directory)
             self.assertEqual(build.artifacts(), build.artifacts(Path(directory) / 'sendery-plugin'))
 
+    def test_bundle_declares_oauth_and_includes_its_onboarding_skill(self):
+        with zipfile.ZipFile(io.BytesIO(build.artifacts()['sendery-plugin.zip'])) as bundle:
+            manifest = json.loads(bundle.read('.codex-plugin/plugin.json'))
+            onboarding = manifest['extensions']['com.openai']['onboardingSkill']
+            self.assertIn(onboarding.removeprefix('./'), bundle.namelist())
+            self.assertEqual('https://sendery.co/en/contact', manifest['interface']['supportURL'])
+            self.assertLessEqual(len(manifest['interface']['shortDescription']), 30)
+            mcp = json.loads(bundle.read('.mcp.json'))
+            auth = mcp['mcpServers']['sendery']['extensions']['com.openai']['auth']
+            self.assertEqual('oauth', auth['type'])
+            self.assertEqual({'mode': 'dcr'}, auth['client'])
+            self.assertEqual(['mcp:use'], auth['baseScopes'])
+            for field in ('authorizationUrl', 'tokenUrl', 'registrationUrl'):
+                self.assertTrue(auth[field].startswith('https://sendery.co/oauth/'))
+
+    def test_invalid_listing_metadata_fails_before_archiving(self):
+        for field, value in (
+            ('shortDescription', 'x' * 31),
+            ('supportURL', ''),
+            ('privacyPolicyURL', 'https://sendery.co.example.com/privacy'),
+        ):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory) / 'package'
+                shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns('dist', '__pycache__'))
+                path = root / build.PLUGIN / '.codex-plugin/plugin.json'
+                manifest = json.loads(path.read_text())
+                manifest['interface'][field] = value
+                path.write_text(json.dumps(manifest))
+                with self.assertRaises(ValueError):
+                    build.artifacts(root)
+
+    def test_incomplete_oauth_and_embedded_secrets_fail_release(self):
+        for issue in ('missing_registration', 'missing_auth', 'client_secret', 'wrong_scope'):
+            with self.subTest(issue=issue), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory) / 'package'
+                shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns('dist', '__pycache__'))
+                path = root / build.PLUGIN / '.mcp.json'
+                mcp = json.loads(path.read_text())
+                extension = mcp['mcpServers']['sendery']['extensions']['com.openai']
+                if issue == 'missing_registration':
+                    del extension['auth']['registrationUrl']
+                elif issue == 'missing_auth':
+                    del extension['auth']
+                elif issue == 'client_secret':
+                    extension['auth']['client']['clientSecret'] = 'not-a-real-secret'
+                else:
+                    extension['auth']['baseScopes'] = ['unrelated']
+                path.write_text(json.dumps(mcp))
+                with self.assertRaises(ValueError):
+                    build.artifacts(root)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,6 +1,6 @@
 {
   "name": "sendery",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "Set up Sendery transactional emails, migrate existing templates, and preview editable drafts with your coding assistant.",
   "author": {
     "name": "Sendery",
@@ -20,7 +20,7 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Sendery",
-    "shortDescription": "Build and migrate transactional email templates.",
+    "shortDescription": "Edit emails and workflows",
     "longDescription": "Choose a framework integration, prepare email templates, and migrate existing emails into Sendery drafts. Connect one project, preview with sample data, and approve publishing templates and workflows in chat.",
     "developerName": "Sendery",
     "category": "Developer Tools",
@@ -38,6 +38,12 @@
     ],
     "brandColor": "#196B56",
     "composerIcon": "./assets/icon.svg",
-    "logo": "./assets/logo.png"
+    "logo": "./assets/logo.png",
+    "supportURL": "https://sendery.co/en/contact"
+  },
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/sendery-onboarding/SKILL.md"
+    }
   }
 }

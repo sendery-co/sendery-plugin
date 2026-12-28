@@ -47,9 +47,19 @@ def validate(root=ROOT):
     for field in ('displayName', 'shortDescription', 'longDescription', 'developerName', 'category'):
         if not isinstance(interface.get(field), str) or not interface[field].strip():
             raise ValueError(f'Missing presentation field: {field}')
-    for field in ('websiteURL', 'privacyPolicyURL', 'termsOfServiceURL'):
-        if not interface[field].startswith('https://sendery.co'):
+    for field, url in (
+        ('websiteURL', 'https://sendery.co'),
+        ('supportURL', 'https://sendery.co/en/contact'),
+        ('privacyPolicyURL', 'https://sendery.co/en/privacy'),
+        ('termsOfServiceURL', 'https://sendery.co/en/terms'),
+    ):
+        if interface.get(field) != url:
             raise ValueError(f'Unexpected listing URL: {field}')
+    for field, limit in (('displayName', 30), ('shortDescription', 30), ('longDescription', 4000), ('developerName', 80)):
+        if len(interface[field]) > limit:
+            raise ValueError(f'Listing field exceeds {limit} characters: {field}')
+    if codex.get('extensions') != {'com.openai': {'onboardingSkill': './skills/sendery-onboarding/SKILL.md'}}:
+        raise ValueError('Onboarding must reference the bundled Sendery skill')
     for field in ('composerIcon', 'logo'):
         if interface[field] not in ('./assets/icon.svg', './assets/logo.png'):
             raise ValueError(f'Unbundled image: {field}')
@@ -57,7 +67,19 @@ def validate(root=ROOT):
     if not 1 <= len(prompts) <= 3 or any(not isinstance(p, str) or len(p) > 128 for p in prompts):
         raise ValueError('Use one to three short starter prompts')
     mcp = read_json(root / PLUGIN, '.mcp.json')
-    if mcp != {'mcpServers': {'sendery': {'type': 'http', 'url': 'https://sendery.co/mcp'}}}:
+    expected_auth = {
+        'type': 'oauth',
+        'authorizationUrl': 'https://sendery.co/oauth/authorize',
+        'tokenUrl': 'https://sendery.co/oauth/token',
+        'registrationUrl': 'https://sendery.co/oauth/register',
+        'client': {'mode': 'dcr'},
+        'resource': 'https://sendery.co/mcp',
+        'baseScopes': ['mcp:use'],
+    }
+    if mcp != {'mcpServers': {'sendery': {
+        'type': 'http', 'url': 'https://sendery.co/mcp',
+        'extensions': {'com.openai': {'auth': expected_auth}},
+    }}}:
         raise ValueError('Only the production OAuth MCP endpoint belongs in the public package; no credentials or local commands')
     for name, source in (
         ('.agents/plugins/marketplace.json', {'source': 'local', 'path': './plugins/sendery'}),

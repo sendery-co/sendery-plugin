@@ -6,7 +6,7 @@ Both platform manifests live in `plugins/sendery`. They share one `.mcp.json`, s
 
 ## Prepare a release in the application repository
 
-1. Update the version in both plugin manifests and `CHANGELOG.md` together. Never reuse a published version.
+1. Use the next planned SDK version in both plugin manifests and `CHANGELOG.md`. Never reuse a published version.
 2. Run:
 
    ```sh
@@ -18,21 +18,13 @@ Both platform manifests live in `plugins/sendery`. They share one `.mcp.json`, s
    ```
 
 3. Review and commit the package, tests, updated public ZIPs, and integration changes. The website serves these committed archives without needing Python in production.
-4. Create the empty public GitHub repository **sendery-co/sendery-plugin**. Inspect the subtree export, then push only that subtree:
+4. Test installations in Claude and Codex against the deployed MCP server. For OpenAI, upload `public/downloads/sendery-plugin.zip` directly in the plugin dashboard. No GitHub release is required.
 
-   ```sh
-   python3 packages/tools/export.py plugin
-   python3 packages/tools/export.py plugin --push
-   ```
+## GitHub distribution
 
-   The export tool rejects uncommitted package files and never pushes the application's branch. Do not publish the private application repository. To incorporate public contributions first:
+The shared SDK release process handles `sendery-co/sendery-plugin`. Use `python3 packages/tools/release.py --dry-run` in the application repository to review the next release. The regular release publishes all SDKs together and attaches the plugin archives to the GitHub release. It does not submit to directories.
 
-   ```sh
-   git subtree pull --prefix=packages/plugin git@github.com:sendery-co/sendery-plugin.git main
-   ```
-
-5. Wait for the standalone repository's checks. Test real installations in Claude and Codex against the deployed MCP server.
-6. Create a GitHub Release on that repository's main branch using the matching `vX.Y.Z` tag. The release workflow builds and attaches three ZIPs and `SHA256SUMS`. It does not submit to vendor directories. No npm/PyPI/Composer publication is needed.
+If the release version changes, rebuild and check the website downloads with the commands above before deploying.
 
 ## Live prerequisites
 
@@ -47,7 +39,7 @@ Both platform manifests live in `plugins/sendery`. They share one `.mcp.json`, s
 
 **Name:** Sendery
 
-**Short description:** Build and migrate transactional email templates.
+**Short description:** Edit emails and workflows
 
 **Description:** Connect your project to build email templates and integrate Sendery with your application. Find a compatible SDK, migrate existing transactional emails, and validate drafts with sample previews. Approve publishing templates and workflows in your assistant.
 
@@ -77,7 +69,9 @@ Use the [Claude directory submission portal](https://claude.com/blog/build-plugi
 
 ### OpenAI
 
-Follow [plugin submission](https://developers.openai.com/plugins/deploy/submission). Submit **With MCP**, with the universal production URL and the skill bundle. Prepare a verified publisher identity, domain verification, public policy links, and private demo credentials. Use the available package/upload format requested by the portal; `sendery-plugin.zip` includes the Codex manifest and `sendery-skill.zip` contains the standalone skill.
+Follow [plugin submission](https://developers.openai.com/plugins/deploy/submission). Upload `sendery-plugin.zip`, which includes the supported Codex manifest, onboarding skill, brand assets, listing URLs, and OAuth configuration. The shared `.mcp.json` declares dynamic client registration, the public authorization and token endpoints, the MCP resource, and the `mcp:use` scope. Public OAuth discovery must match these values.
+
+Before submitting, select the verified publisher, complete requested domain verification, and provide reviewer access privately in the dashboard. Run and record exactly five positive and three negative review cases in an isolated synthetic project; the table below supplies candidate cases, not completed results. Add the demo recording, release notes, and country availability in the dashboard. A ZIP that passes package validation still needs these review materials.
 
 The server's save-draft tool is a write operation that can replace an existing draft; its destructive annotation reflects that. Image uploads are writes. Read/validate/preview tools are read-only. The publishing tools require user confirmation each time, including updates. Setting up a sender, applying branding or adding languages also requires confirmation. Workflows can send on matching events. The integration cannot send directly, access billing or retrieve stored recipient emails.
 
